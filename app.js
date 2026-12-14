@@ -19,7 +19,6 @@ const save = (key, value) => {
 const panels = [
   ["spaces", "◈", "Không gian"],
   ["sounds", "≋", "Âm thanh"],
-  ["music", "♫", "Nhạc"],
   ["timer", "◷", "Pomodoro"],
   ["clock", "◴", "Đồng hồ"],
   ["calendar", "▦", "Lịch"],
@@ -40,7 +39,6 @@ for (const [id, icon, name] of panels) {
   const icons = {
     spaces: "fa-earth-americas",
     sounds: "fa-sliders",
-    music: "fa-play",
     timer: "fa-hourglass-half",
     clock: "fa-clock",
     calendar: "fa-calendar-days",
@@ -236,110 +234,6 @@ $("mute-all").onclick = () => {
       channels[id].gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   }
 };
-// Embed the official player, without recreating YouTube Music's queue or artwork.
-$("music-content").innerHTML =
-  `<div id="music-player-shell" class="embed-shell"><div id="music-empty"><i class="fa-brands fa-youtube" aria-hidden="true"></i></div></div><form id="music-form" class="row"><input id="music-url" type="url" required aria-label="Link YouTube Music" placeholder="Dán link YouTube Music…"><button aria-label="Mở nhạc" title="Mở nhạc">↵</button></form><p id="music-status" class="muted" role="status"></p><a id="music-open" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music ↗</a>`;
-$("widget-music").querySelector(".widget-header strong").textContent =
-  "YouTube Music";
-const musicVolumeLabel = document.createElement("label");
-musicVolumeLabel.innerHTML =
-  'Nhạc<input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="100" value="50">';
-$("sounds-content").prepend(musicVolumeLabel);
-function musicLink(raw) {
-  const url = new URL(raw);
-  if (
-    url.protocol !== "https:" ||
-    ![
-      "music.youtube.com",
-      "www.youtube.com",
-      "youtube.com",
-      "youtu.be",
-    ].includes(url.hostname)
-  )
-    throw Error("Dán link YouTube Music hoặc YouTube.");
-  const video =
-    url.hostname === "youtu.be"
-      ? url.pathname.slice(1)
-      : url.searchParams.get("v");
-  const list = url.searchParams.get("list");
-  const validVideo = video && /^[\w-]{11}$/.test(video),
-    validList = list && /^[\w-]{1,200}$/.test(list);
-  if (!validVideo && !validList)
-    throw Error("Link cần có bài hát hoặc playlist.");
-  const embed = new URL(
-    "https://www.youtube.com/embed/" + (validVideo ? video : "videoseries"),
-  );
-  if (validList) embed.searchParams.set("list", list);
-  embed.searchParams.set("enablejsapi", "1");
-  embed.searchParams.set("playsinline", "1");
-  if (location.protocol !== "file:")
-    embed.searchParams.set("origin", location.origin);
-  return { url, embed };
-}
-let musicFrame;
-function setMusicVolume() {
-  musicFrame?.contentWindow?.postMessage(
-    JSON.stringify({
-      event: "command",
-      func: "setVolume",
-      args: [Number($("music-volume").value)],
-    }),
-    "https://www.youtube.com",
-  );
-}
-function loadMusic(raw, autoplay = true) {
-  try {
-    const { url, embed } = musicLink(raw);
-    embed.searchParams.set("autoplay", autoplay ? "1" : "0");
-    const frame = document.createElement("iframe");
-    frame.id = "music-player";
-    frame.title = "YouTube Music — trình phát YouTube";
-    frame.src = embed.href;
-    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.onload = () => {
-      frame.contentWindow.postMessage(
-        JSON.stringify({ event: "listening", id: "music-player" }),
-        "https://www.youtube.com",
-      );
-      setMusicVolume();
-    };
-    musicFrame = frame;
-    $("music-player-shell").replaceChildren(frame);
-    $("music-open").href = url.href;
-    $("music-status").textContent = "";
-    save("focus-music", raw);
-  } catch (error) {
-    $("music-status").textContent = error.message;
-  }
-}
-window.addEventListener("message", (event) => {
-  if (
-    event.origin !== "https://www.youtube.com" ||
-    event.source !== musicFrame?.contentWindow
-  )
-    return;
-  try {
-    const data =
-      typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-    if (data.event === "onReady") setMusicVolume();
-    if (data.event === "onError")
-      $("music-status").textContent =
-        "Bài này không cho nhúng. Mở bằng liên kết bên dưới.";
-  } catch {}
-});
-$("music-form").onsubmit = (event) => {
-  event.preventDefault();
-  loadMusic($("music-url").value.trim());
-};
-$("music-volume").oninput = setMusicVolume;
-$("music-url").value = read("focus-music", "");
-const musicDock = document.querySelector('[aria-controls="widget-music"]');
-musicDock.addEventListener("click", () => {
-  if (!$("widget-music").hidden && !musicFrame && $("music-url").value)
-    loadMusic($("music-url").value, false);
-});
 $("clock-content").innerHTML = '<div class="digits" id="clock"></div>';
 $("widget-clock").setAttribute("aria-label", "Đồng hồ");
 function tickClock() {

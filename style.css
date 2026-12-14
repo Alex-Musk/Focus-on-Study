@@ -263,12 +263,6 @@ small,
   text-decoration: line-through;
   opacity: 0.5;
 }
-iframe {
-  width: 100%;
-  height: 190px;
-  border: 0;
-  border-radius: 12px;
-}
 details {
   margin: 16px 0;
   font-size: 12px;
@@ -493,50 +487,6 @@ input {
 #calendar-status {
   margin: 6px 0 0;
   font-size: 11px;
-}
-#widget-music {
-  width: 350px;
-}
-#music-player-shell {
-  border-radius: 18px;
-  overflow: hidden;
-  min-height: 0;
-}
-#music-player-shell:has(> div:empty) {
-  display: none;
-}
-#music-player-shell iframe {
-  height: 210px;
-  display: block;
-  border-radius: 18px;
-}
-#music-form {
-  margin-top: 12px;
-}
-#music-form input {
-  font-size: 11px;
-}
-#music-form button {
-  flex: 0 0 32px;
-  padding: 7px;
-}
-#music-open {
-  font-size: 10px;
-  color: #bbb;
-  text-decoration: none;
-}
-#music-status {
-  font-size: 11px;
-  margin: 6px 0;
-}
-#music-empty {
-  height: 200px;
-  display: grid;
-  place-items: center;
-  background: #0002;
-  border-radius: 18px;
-  color: #ffffff40;
-  font-size: 40px;
 }
 #timer-status {
   display: none;
