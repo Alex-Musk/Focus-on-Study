@@ -1,4 +1,4 @@
-﻿# Focus Space
+# Focus Space
 
 Web tĩnh. Mở bằng Live Server hoặc chạy `python -m http.server 8080` rồi truy cập http://localhost:8080.
 
@@ -7,7 +7,7 @@ Web tĩnh. Mở bằng Live Server hoặc chạy `python -m http.server 8080` r�
 - Pomodoro 25/5/15 phút và thời lượng tùy chỉnh.
 - Lịch chỉ xem: tháng bên trái, sự kiện của ngày chọn bên phải (xếp dọc trên điện thoại). Không có thêm/sửa/xóa sự kiện. Dữ liệu cũ trên máy được giữ.
 - Bánh răng trong lịch mở cấu hình đồng bộ Google. Quyền chỉ đọc; không gửi dữ liệu lên Google. Lấy sự kiện lịch chính trong ±12 tháng mỗi lần bấm đồng bộ.
-- Nhạc nhúng YouTube: nhận link YouTube Music / YouTube. Với playlist nhúng được, hiển thị ảnh bìa bài hiện tại và hàng ảnh bìa các bài tiếp theo, chọn bài hoặc chuyển trước/sau. Danh sách lấy từ playlist thật, không phải gợi ý cá nhân của ứng dụng YouTube Music. Link một bài không có playlist sẽ không có hàng đợi. Nội dung chặn nhúng có thể mở trực tiếp bằng liên kết YouTube Music.
+- Nhạc: khung nhúng YouTube chính thức nhận link YouTube Music/YouTube; bài hát, ảnh và điều khiển do YouTube hiển thị, không tự dựng hàng đợi. Âm lượng nhạc ở widget Âm thanh. Không phải bản nhúng toàn bộ ứng dụng YouTube Music; không có hàng đợi đề xuất cá nhân bên ngoài trình phát. Playlist nhúng được phát theo danh sách của YouTube. Nội dung chặn nhúng phải mở trực tiếp.
 - Không gian: cảnh CSS hoặc ảnh/GIF/video trên máy (tệp chỉ dùng trong phiên hiện tại). Nguồn clip gợi ý: Pexels, Pixabay, Mixkit; kiểm tra giấy phép từng tệp.
 - Bảy lớp âm tổng hợp qua Web Audio. Quán cà phê là tiếng nền mô phỏng; không phải bản ghi hội thoại. Âm lượng nhạc chỉnh độc lập.
 - Nhiệm vụ lưu trên trình duyệt.
@@ -23,4 +23,4 @@ Token chỉ giữ trong bộ nhớ. Client ID và bản lưu sự kiện nằm t
 
 ## Kiểm tra
 
-`node --check app.js` và kiểm tra UI trong trình duyệt. OAuth cần Client ID và tài khoản thực; YouTube cần nội dung được cho phép nhúng. Luồng hàng đợi được kiểm tra với player giả lập, không thay thế xác minh phát playlist thực tế.
+`node --check app.js` và kiểm tra UI trong trình duyệt. OAuth cần Client ID và tài khoản thực; YouTube cần nội dung được cho phép nhúng. Đã kiểm tra tạo URL iframe từ bài/playlist và thay link phát; phát nhạc thực tế phụ thuộc nội dung cho phép nhúng.

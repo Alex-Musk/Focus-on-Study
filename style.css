@@ -510,56 +510,8 @@ input {
   display: block;
   border-radius: 18px;
 }
-#now-playing {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 14px 0;
-}
-#now-playing[hidden] {
-  display: none;
-}
-#track-cover {
-  width: 58px;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 16px;
-}
-#now-playing > div {
-  min-width: 0;
-}
-#track-title {
-  display: block;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#track-author {
-  display: block;
-  margin-top: 5px;
-  font-size: 11px;
-  color: #bbb;
-}
-.music-controls {
-  margin: 12px 0;
-  gap: 6px;
-}
-.music-controls button {
-  flex: 0 0 32px;
-  padding: 7px;
-  border: 0;
-  background: none;
-  font-size: 18px;
-}
-.music-controls input {
-  margin-left: 8px;
-}
-.music-controls button:disabled {
-  opacity: 0.3;
-}
 #music-form {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 #music-form input {
   font-size: 11px;
@@ -577,39 +529,14 @@ input {
   font-size: 11px;
   margin: 6px 0;
 }
-#music-queue {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 10px 0;
-  font-size: 11px;
-  color: #bbb;
-}
-.queue-track {
-  flex: 0 0 82px;
-  width: 82px;
-  padding: 0;
-  background: none;
-  border: 0;
-  text-align: left;
-  border-radius: 14px;
-}
-.queue-track img {
-  width: 82px;
-  height: 82px;
-  object-fit: cover;
-  border-radius: 16px;
-}
-.queue-track span {
-  display: block;
-  font-size: 10px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 5px;
-}
-#up-next > small {
-  font-size: 10px;
+#music-empty {
+  height: 200px;
+  display: grid;
+  place-items: center;
+  background: #0002;
+  border-radius: 18px;
+  color: #ffffff40;
+  font-size: 40px;
 }
 #timer-status {
   display: none;

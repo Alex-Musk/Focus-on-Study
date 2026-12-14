@@ -236,150 +236,110 @@ $("mute-all").onclick = () => {
       channels[id].gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   }
 };
-// YouTube Music uses the official YouTube iframe API for playback and volume.
+// Embed the official player, without recreating YouTube Music's queue or artwork.
 $("music-content").innerHTML =
-  `<div id="music-player-shell"><div id="music-player"></div></div><div id="now-playing" hidden><img id="track-cover" alt="Ảnh bìa bài đang phát"><div><strong id="track-title"></strong><small id="track-author"></small></div></div><div class="row music-controls"><button id="music-prev" aria-label="Bài trước">‹</button><button id="music-toggle" aria-label="Phát hoặc tạm dừng">▶</button><button id="music-next" aria-label="Bài tiếp theo">›</button><input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="100" value="50"></div><div id="up-next" hidden><small>Tiếp theo</small><div id="music-queue"></div></div><form id="music-form" class="row"><input id="music-url" aria-label="Link YouTube Music" placeholder="Link bài hát / playlist YouTube Music"><button id="music-load" aria-label="Phát link nhạc">↵</button></form><p id="music-status" role="status" class="muted"></p><a href="https://music.youtube.com/" target="_blank" rel="noopener" id="music-open" title="Mở YouTube Music">YouTube Music ↗</a>`;
-let player, ytPromise;
-function youtubeReady() {
-  if (window.YT?.Player) return Promise.resolve();
-  return (ytPromise ??= new Promise((resolve, reject) => {
-    window.onYouTubeIframeAPIReady = resolve;
-    const script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
-      ytPromise = null;
-      reject(Error("Không tải được YouTube."));
-    };
-    document.head.append(script);
-  }));
+  `<div id="music-player-shell" class="embed-shell"><div id="music-empty"><i class="fa-brands fa-youtube" aria-hidden="true"></i></div></div><form id="music-form" class="row"><input id="music-url" type="url" required aria-label="Link YouTube Music" placeholder="Dán link YouTube Music…"><button aria-label="Mở nhạc" title="Mở nhạc">↵</button></form><p id="music-status" class="muted" role="status"></p><a id="music-open" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music ↗</a>`;
+$("widget-music").querySelector(".widget-header strong").textContent =
+  "YouTube Music";
+const musicVolumeLabel = document.createElement("label");
+musicVolumeLabel.innerHTML =
+  'Nhạc<input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="100" value="50">';
+$("sounds-content").prepend(musicVolumeLabel);
+function musicLink(raw) {
+  const url = new URL(raw);
+  if (
+    url.protocol !== "https:" ||
+    ![
+      "music.youtube.com",
+      "www.youtube.com",
+      "youtube.com",
+      "youtu.be",
+    ].includes(url.hostname)
+  )
+    throw Error("Dán link YouTube Music hoặc YouTube.");
+  const video =
+    url.hostname === "youtu.be"
+      ? url.pathname.slice(1)
+      : url.searchParams.get("v");
+  const list = url.searchParams.get("list");
+  const validVideo = video && /^[\w-]{11}$/.test(video),
+    validList = list && /^[\w-]{1,200}$/.test(list);
+  if (!validVideo && !validList)
+    throw Error("Link cần có bài hát hoặc playlist.");
+  const embed = new URL(
+    "https://www.youtube.com/embed/" + (validVideo ? video : "videoseries"),
+  );
+  if (validList) embed.searchParams.set("list", list);
+  embed.searchParams.set("enablejsapi", "1");
+  embed.searchParams.set("playsinline", "1");
+  if (location.protocol !== "file:")
+    embed.searchParams.set("origin", location.origin);
+  return { url, embed };
 }
-async function loadMusic(raw, autoplay = true) {
+let musicFrame;
+function setMusicVolume() {
+  musicFrame?.contentWindow?.postMessage(
+    JSON.stringify({
+      event: "command",
+      func: "setVolume",
+      args: [Number($("music-volume").value)],
+    }),
+    "https://www.youtube.com",
+  );
+}
+function loadMusic(raw, autoplay = true) {
   try {
-    const u = new URL(raw);
-    if (
-      ![
-        "music.youtube.com",
-        "www.youtube.com",
-        "youtube.com",
-        "youtu.be",
-      ].includes(u.hostname) ||
-      u.protocol !== "https:"
-    )
-      throw Error("Hãy nhập link HTTPS từ YouTube Music hoặc YouTube.");
-    const video =
-        u.hostname === "youtu.be"
-          ? u.pathname.slice(1)
-          : u.searchParams.get("v"),
-      list = u.searchParams.get("list");
-    if (
-      !(video && /^[\w-]{11}$/.test(video)) &&
-      !(list && /^[\w-]+$/.test(list))
-    )
-      throw Error("Link cần có mã bài hát hoặc playlist.");
-    $("music-open").href = u.href;
-    $("music-status").textContent = "Đang tải trình phát…";
-    await youtubeReady();
-    player?.destroy();
-    queueSignature = "";
-    $("music-player-shell").innerHTML = '<div id="music-player"></div>';
-    $("music-queue").replaceChildren();
-    $("up-next").hidden = true;
-    player = new YT.Player("music-player", {
-      height: "210",
-      width: "100%",
-      videoId: video || undefined,
-      playerVars: {
-        autoplay: autoplay ? 1 : 0,
-        origin: location.origin,
-        playsinline: 1,
-        ...(list ? { listType: "playlist", list } : {}),
-      },
-      events: {
-        onReady: (e) => {
-          e.target.setVolume(Number($("music-volume").value));
-          $("music-status").textContent = "";
-          updateMusic();
-        },
-        onStateChange: () => updateMusic(),
-        onError: () => {
-          $("music-status").textContent =
-            "Nội dung không phát được trong web. Hãy dùng liên kết mở trực tiếp.";
-        },
-      },
-    });
+    const { url, embed } = musicLink(raw);
+    embed.searchParams.set("autoplay", autoplay ? "1" : "0");
+    const frame = document.createElement("iframe");
+    frame.id = "music-player";
+    frame.title = "YouTube Music — trình phát YouTube";
+    frame.src = embed.href;
+    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.onload = () => {
+      frame.contentWindow.postMessage(
+        JSON.stringify({ event: "listening", id: "music-player" }),
+        "https://www.youtube.com",
+      );
+      setMusicVolume();
+    };
+    musicFrame = frame;
+    $("music-player-shell").replaceChildren(frame);
+    $("music-open").href = url.href;
+    $("music-status").textContent = "";
     save("focus-music", raw);
-  } catch (e) {
-    $("music-status").textContent = e.message;
+  } catch (error) {
+    $("music-status").textContent = error.message;
   }
 }
-$("music-form").onsubmit = (e) => {
-  e.preventDefault();
+window.addEventListener("message", (event) => {
+  if (
+    event.origin !== "https://www.youtube.com" ||
+    event.source !== musicFrame?.contentWindow
+  )
+    return;
+  try {
+    const data =
+      typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+    if (data.event === "onReady") setMusicVolume();
+    if (data.event === "onError")
+      $("music-status").textContent =
+        "Bài này không cho nhúng. Mở bằng liên kết bên dưới.";
+  } catch {}
+});
+$("music-form").onsubmit = (event) => {
+  event.preventDefault();
   loadMusic($("music-url").value.trim());
 };
-$("music-prev").onclick = () => player?.previousVideo?.();
-$("music-next").onclick = () => player?.nextVideo?.();
-$("music-toggle").onclick = () => {
-  if (player?.getPlayerState?.() === 1) player.pauseVideo();
-  else player?.playVideo?.();
-};
-let queueSignature = "";
-function updateMusic() {
-  if (!player?.getVideoData) return;
-  const data = player.getVideoData(),
-    ids = player.getPlaylist?.() || [],
-    current = player.getPlaylistIndex?.() ?? -1;
-  $("now-playing").hidden = !data.video_id;
-  if (data.video_id) {
-    $("track-cover").src =
-      `https://i.ytimg.com/vi/${data.video_id}/hqdefault.jpg`;
-    $("track-title").textContent = data.title || "Đang phát";
-    $("track-author").textContent = data.author || "";
-  }
-  $("music-toggle").textContent = player.getPlayerState() === 1 ? "Ⅱ" : "▶";
-  $("music-prev").disabled = !ids.length || current <= 0;
-  $("music-next").disabled = !ids.length || current >= ids.length - 1;
-  const signature = ids.join(",") + ":" + current;
-  if (signature === queueSignature) return;
-  queueSignature = signature;
-  $("music-queue").replaceChildren();
-  $("up-next").hidden = false;
-  const upcoming = ids.slice(current + 1, current + 9);
-  if (!upcoming.length) {
-    $("music-queue").textContent = ids.length
-      ? "Hết playlist"
-      : "Dán link playlist để có bài tiếp theo.";
-    return;
-  }
-  upcoming.forEach((id, offset) => {
-    const button = document.createElement("button");
-    button.className = "queue-track";
-    button.setAttribute("aria-label", `Phát bài tiếp theo ${offset + 1}`);
-    const img = document.createElement("img");
-    img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-    img.alt = `Ảnh bìa bài tiếp theo ${offset + 1}`;
-    img.loading = "lazy";
-    const title = document.createElement("span");
-    title.textContent = `Bài ${current + offset + 2}`;
-    button.append(img, title);
-    button.onclick = () => player.playVideoAt(current + offset + 1);
-    $("music-queue").append(button);
-    fetch(
-      "https://www.youtube.com/oembed?format=json&url=" +
-        encodeURIComponent("https://www.youtube.com/watch?v=" + id),
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((meta) => {
-        if (meta && button.isConnected) {
-          title.textContent = meta.title;
-          button.title = meta.title;
-        }
-      })
-      .catch(() => {});
-  });
-}
-setInterval(updateMusic, 1500);
-$("music-volume").oninput = (e) => player?.setVolume?.(Number(e.target.value));
+$("music-volume").oninput = setMusicVolume;
 $("music-url").value = read("focus-music", "");
+const musicDock = document.querySelector('[aria-controls="widget-music"]');
+musicDock.addEventListener("click", () => {
+  if (!$("widget-music").hidden && !musicFrame && $("music-url").value)
+    loadMusic($("music-url").value, false);
+});
 $("clock-content").innerHTML = '<div class="digits" id="clock"></div>';
 $("widget-clock").setAttribute("aria-label", "Đồng hồ");
 function tickClock() {
