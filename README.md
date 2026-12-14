@@ -1,29 +1,26 @@
 ﻿# Focus Space
 
-Trang web tĩnh, không cần bước build. Chạy bằng VS Code Live Server hoặc `python -m http.server 8080`, rồi mở http://localhost:8080.
+Web tĩnh. Mở bằng Live Server hoặc chạy `python -m http.server 8080` rồi truy cập http://localhost:8080.
 
-## Công cụ
-
-- Dock ở giữa cạnh dưới, hiện khi đưa chuột xuống hoặc focus bằng phím Tab.
-- Pomodoro: 25/5/15 phút, thời lượng tùy chỉnh, bắt đầu/tạm dừng/đặt lại. Đồng hồ riêng hiển thị giờ thiết bị.
-- Không gian: ba cảnh CSS chuyển động; chọn ảnh, GIF hoặc video trên máy. Tệp chỉ dùng trong phiên hiện tại. Nguồn gợi ý: Pexels, Pixabay, Mixkit (kiểm tra giấy phép từng tệp).
-- Bảy lớp âm tổng hợp qua Web Audio, không dùng nguồn audio bên ngoài. Quán cà phê là mô phỏng tiếng nền, không phải bản thu hội thoại. Âm lượng nhạc điều khiển độc lập.
-- Nhạc: dán link YouTube Music/YouTube bài hát hoặc playlist. Phát qua YouTube IFrame API; nội dung chặn nhúng phải mở trực tiếp.
-- Lịch và nhiệm vụ lưu bằng localStorage của trình duyệt, không đồng bộ giữa thiết bị nếu chưa kết nối Google.
+- Giao diện kính xám bo tròn, không có chữ giới thiệu trên nền. Dock ở giữa dưới, hiện khi rê chuột hoặc focus bằng Tab.
+- Đồng hồ trong suốt chỉ hiện HH:mm; nút ẩn hiện khi hover/focus. Kéo từ vùng phía trên đồng hồ để đổi vị trí.
+- Pomodoro 25/5/15 phút và thời lượng tùy chỉnh.
+- Lịch chỉ xem: tháng bên trái, sự kiện của ngày chọn bên phải (xếp dọc trên điện thoại). Không có thêm/sửa/xóa sự kiện. Dữ liệu cũ trên máy được giữ.
+- Bánh răng trong lịch mở cấu hình đồng bộ Google. Quyền chỉ đọc; không gửi dữ liệu lên Google. Lấy sự kiện lịch chính trong ±12 tháng mỗi lần bấm đồng bộ.
+- Nhạc nhúng YouTube: nhận link YouTube Music / YouTube. Với playlist nhúng được, hiển thị ảnh bìa bài hiện tại và hàng ảnh bìa các bài tiếp theo, chọn bài hoặc chuyển trước/sau. Danh sách lấy từ playlist thật, không phải gợi ý cá nhân của ứng dụng YouTube Music. Link một bài không có playlist sẽ không có hàng đợi. Nội dung chặn nhúng có thể mở trực tiếp bằng liên kết YouTube Music.
+- Không gian: cảnh CSS hoặc ảnh/GIF/video trên máy (tệp chỉ dùng trong phiên hiện tại). Nguồn clip gợi ý: Pexels, Pixabay, Mixkit; kiểm tra giấy phép từng tệp.
+- Bảy lớp âm tổng hợp qua Web Audio. Quán cà phê là tiếng nền mô phỏng; không phải bản ghi hội thoại. Âm lượng nhạc chỉnh độc lập.
+- Nhiệm vụ lưu trên trình duyệt.
 
 ## Google Calendar
 
-1. Trong Google Cloud Console, tạo project và bật Google Calendar API.
-2. Cấu hình OAuth consent screen; nếu ứng dụng đang Testing, thêm tài khoản vào Test users.
-3. Tạo OAuth Client ID loại Web application. Thêm origin đang sử dụng vào Authorized JavaScript origins, ví dụ `http://localhost:8080` (khớp cả port). Khi triển khai dùng HTTPS.
-4. Mở Lịch → Đồng bộ Google Calendar, nhập Client ID và bấm Kết nối & đồng bộ. Không dùng client secret trong trang web.
+1. Trong Google Cloud Console, bật Google Calendar API.
+2. Cấu hình OAuth consent screen; thêm tài khoản Test users nếu đang Testing.
+3. Tạo OAuth Client ID loại Web. Thêm origin vào Authorized JavaScript origins: `http://localhost:8080` khi chạy local hoặc `https://alex-musk.github.io` khi chạy GitHub Pages (không thêm đường dẫn repo).
+4. Mở Lịch → bánh răng, nhập Client ID và bấm Đồng bộ Google. Không cần client secret.
 
-Mỗi lần bấm đồng bộ: sự kiện local chưa gửi được tạo trên lịch Google chính; sự kiện Google trong ±12 tháng được lấy về và cập nhật. Không tự đồng bộ nền, không hỗ trợ sửa sự kiện trong giao diện, không đồng bộ xóa. Xóa bản local của sự kiện Google không xóa bản Google và sự kiện có thể trở lại sau đồng bộ. Token chỉ giữ trong bộ nhớ phiên, không lưu localStorage. Client ID được lưu để dùng lại.
-
-Nhập/xuất ICS hỗ trợ sự kiện đơn lẻ, cả ngày hoặc có giờ (giờ local / UTC). Import bỏ qua RRULE, RECURRENCE-ID và TZID; không mở rộng lịch lặp lại. Sự kiện nhiều ngày chỉ được đánh dấu ở ngày bắt đầu. Import trùng UID được bỏ qua. Khi cần độ trung thực đầy đủ cho lịch lặp lại hoặc múi giờ chuyên biệt, dùng kết nối Google.
+Token chỉ giữ trong bộ nhớ. Client ID và bản lưu sự kiện nằm trong localStorage. Ngắt kết nối không xóa bản lưu. Không có đồng bộ nền. Sự kiện nhiều ngày hiện tại chỉ được đánh dấu ở ngày bắt đầu.
 
 ## Kiểm tra
 
-- `node --check app.js`
-- Đã kiểm tra trình duyệt: tạo sự kiện local, preset Pomodoro và bắt đầu/tạm dừng, bộ trộn/tắt âm, nhập nhiệm vụ dưới dạng text an toàn, bố cục widget 390px.
-- OAuth Google và phát YouTube thật cần tài khoản/Client ID/nội dung được cho phép nhúng, chưa được xác minh end-to-end trong phiên phát triển.
+`node --check app.js` và kiểm tra UI trong trình duyệt. OAuth cần Client ID và tài khoản thực; YouTube cần nội dung được cho phép nhúng. Luồng hàng đợi được kiểm tra với player giả lập, không thay thế xác minh phát playlist thực tế.

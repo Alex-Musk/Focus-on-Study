@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 const $ = (id) => document.getElementById(id);
 const read = (key, fallback) => {
   try {
@@ -32,10 +32,21 @@ for (const [id, icon, name] of panels) {
   panel.className = "widget";
   panel.hidden = true;
   panel.style.cssText = `left:${40 + (panels.findIndex((p) => p[0] === id) % 3) * 100}px;top:60px`;
+  if (id === "clock") panel.style.cssText = "left:calc(50% - 150px);top:32px";
+  if (id === "calendar") panel.style.cssText = "left:40px;top:150px";
   panel.innerHTML = `<div class="widget-header"><strong>${name}</strong><button aria-label="Đóng ${name}">−</button></div><div class="content" id="${id}-content"></div>`;
   $("widgets").append(panel);
   const button = document.createElement("button");
-  button.innerHTML = `<b aria-hidden="true">${icon}</b><span>${name}</span>`;
+  const icons = {
+    spaces: "fa-earth-americas",
+    sounds: "fa-sliders",
+    music: "fa-play",
+    timer: "fa-hourglass-half",
+    clock: "fa-clock",
+    calendar: "fa-calendar-days",
+    tasks: "fa-list-check",
+  };
+  button.innerHTML = `<i class="fa-solid ${icons[id]}" aria-hidden="true"></i><span>${name}</span>`;
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", panel.id);
   button.onclick = () => {
@@ -68,7 +79,7 @@ for (const [id, icon, name] of panels) {
   };
 }
 $("spaces-content").innerHTML =
-  '<div class="row"><button data-scene="forest">Rừng xanh</button><button data-scene="sunset">Hoàng hôn</button><button data-scene="night">Đêm yên</button></div><p class="muted">Cảnh chuyển động nhẹ được tạo ngay trên web.</p><label>Ảnh / GIF / video của bạn<input id="space-file" type="file" accept="image/*,video/*"></label><button id="reset-space">Về cảnh mặc định</button><p id="space-status" role="status" class="muted"></p><p class="muted">Nguồn clip chill: <a href="https://www.pexels.com/search/videos/nature/" target="_blank" rel="noopener">Pexels</a> · <a href="https://pixabay.com/videos/search/rain/" target="_blank" rel="noopener">Pixabay</a> · <a href="https://mixkit.co/free-stock-video/nature/" target="_blank" rel="noopener">Mixkit</a>. Chọn clip mưa cửa sổ, rừng, bờ biển; kiểm tra giấy phép trước khi dùng. Tệp tải lên chỉ dùng trong phiên hiện tại.</p>';
+  '<div class="row"><button data-scene="forest">Rừng xanh</button><button data-scene="sunset">Hoàng hôn</button><button data-scene="night">Đêm yên</button></div><label>Ảnh / GIF / video của bạn<input id="space-file" type="file" accept="image/*,video/*"></label><button id="reset-space">Về cảnh mặc định</button><p id="space-status" role="status" class="muted"></p>';
 let sceneUrl;
 function clearMedia() {
   for (const id of ["bg-video", "bg-image"]) {
@@ -145,7 +156,6 @@ const sounds = [
   ["wind", "Gió qua tán cây"],
 ];
 $("sounds-content").innerHTML =
-  '<p class="muted">Âm nền tổng hợp, không phụ thuộc link bên ngoài. Trộn các lớp âm theo ý bạn.</p>' +
   sounds
     .map(
       ([id, label]) =>
@@ -228,7 +238,7 @@ $("mute-all").onclick = () => {
 };
 // YouTube Music uses the official YouTube iframe API for playback and volume.
 $("music-content").innerHTML =
-  '<div id="music-player"></div><label>Link YouTube Music / YouTube<input id="music-url" placeholder="https://music.youtube.com/watch?v=…"></label><button id="music-load">Phát nhạc</button><label>Âm lượng nhạc<input id="music-volume" type="range" min="0" max="100" value="50"></label><p class="muted">Phát qua YouTube; một số bài/playlist không cho nhúng. Khi đó mở trực tiếp trên YouTube Music.</p><a href="https://music.youtube.com/" target="_blank" rel="noopener" id="music-open">Mở YouTube Music ↗</a><p id="music-status" role="status" class="muted"></p>';
+  `<div id="music-player-shell"><div id="music-player"></div></div><div id="now-playing" hidden><img id="track-cover" alt="Ảnh bìa bài đang phát"><div><strong id="track-title"></strong><small id="track-author"></small></div></div><div class="row music-controls"><button id="music-prev" aria-label="Bài trước">‹</button><button id="music-toggle" aria-label="Phát hoặc tạm dừng">▶</button><button id="music-next" aria-label="Bài tiếp theo">›</button><input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="100" value="50"></div><div id="up-next" hidden><small>Tiếp theo</small><div id="music-queue"></div></div><form id="music-form" class="row"><input id="music-url" aria-label="Link YouTube Music" placeholder="Link bài hát / playlist YouTube Music"><button id="music-load" aria-label="Phát link nhạc">↵</button></form><p id="music-status" role="status" class="muted"></p><a href="https://music.youtube.com/" target="_blank" rel="noopener" id="music-open" title="Mở YouTube Music">YouTube Music ↗</a>`;
 let player, ytPromise;
 function youtubeReady() {
   if (window.YT?.Player) return Promise.resolve();
@@ -270,19 +280,27 @@ async function loadMusic(raw, autoplay = true) {
     $("music-status").textContent = "Đang tải trình phát…";
     await youtubeReady();
     player?.destroy();
+    queueSignature = "";
+    $("music-player-shell").innerHTML = '<div id="music-player"></div>';
+    $("music-queue").replaceChildren();
+    $("up-next").hidden = true;
     player = new YT.Player("music-player", {
-      height: "190",
+      height: "210",
       width: "100%",
       videoId: video || undefined,
       playerVars: {
         autoplay: autoplay ? 1 : 0,
+        origin: location.origin,
+        playsinline: 1,
         ...(list ? { listType: "playlist", list } : {}),
       },
       events: {
         onReady: (e) => {
           e.target.setVolume(Number($("music-volume").value));
           $("music-status").textContent = "";
+          updateMusic();
         },
+        onStateChange: () => updateMusic(),
         onError: () => {
           $("music-status").textContent =
             "Nội dung không phát được trong web. Hãy dùng liên kết mở trực tiếp.";
@@ -294,18 +312,81 @@ async function loadMusic(raw, autoplay = true) {
     $("music-status").textContent = e.message;
   }
 }
-$("music-load").onclick = () => loadMusic($("music-url").value.trim());
+$("music-form").onsubmit = (e) => {
+  e.preventDefault();
+  loadMusic($("music-url").value.trim());
+};
+$("music-prev").onclick = () => player?.previousVideo?.();
+$("music-next").onclick = () => player?.nextVideo?.();
+$("music-toggle").onclick = () => {
+  if (player?.getPlayerState?.() === 1) player.pauseVideo();
+  else player?.playVideo?.();
+};
+let queueSignature = "";
+function updateMusic() {
+  if (!player?.getVideoData) return;
+  const data = player.getVideoData(),
+    ids = player.getPlaylist?.() || [],
+    current = player.getPlaylistIndex?.() ?? -1;
+  $("now-playing").hidden = !data.video_id;
+  if (data.video_id) {
+    $("track-cover").src =
+      `https://i.ytimg.com/vi/${data.video_id}/hqdefault.jpg`;
+    $("track-title").textContent = data.title || "Đang phát";
+    $("track-author").textContent = data.author || "";
+  }
+  $("music-toggle").textContent = player.getPlayerState() === 1 ? "Ⅱ" : "▶";
+  $("music-prev").disabled = !ids.length || current <= 0;
+  $("music-next").disabled = !ids.length || current >= ids.length - 1;
+  const signature = ids.join(",") + ":" + current;
+  if (signature === queueSignature) return;
+  queueSignature = signature;
+  $("music-queue").replaceChildren();
+  $("up-next").hidden = false;
+  const upcoming = ids.slice(current + 1, current + 9);
+  if (!upcoming.length) {
+    $("music-queue").textContent = ids.length
+      ? "Hết playlist"
+      : "Dán link playlist để có bài tiếp theo.";
+    return;
+  }
+  upcoming.forEach((id, offset) => {
+    const button = document.createElement("button");
+    button.className = "queue-track";
+    button.setAttribute("aria-label", `Phát bài tiếp theo ${offset + 1}`);
+    const img = document.createElement("img");
+    img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    img.alt = `Ảnh bìa bài tiếp theo ${offset + 1}`;
+    img.loading = "lazy";
+    const title = document.createElement("span");
+    title.textContent = `Bài ${current + offset + 2}`;
+    button.append(img, title);
+    button.onclick = () => player.playVideoAt(current + offset + 1);
+    $("music-queue").append(button);
+    fetch(
+      "https://www.youtube.com/oembed?format=json&url=" +
+        encodeURIComponent("https://www.youtube.com/watch?v=" + id),
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((meta) => {
+        if (meta && button.isConnected) {
+          title.textContent = meta.title;
+          button.title = meta.title;
+        }
+      })
+      .catch(() => {});
+  });
+}
+setInterval(updateMusic, 1500);
 $("music-volume").oninput = (e) => player?.setVolume?.(Number(e.target.value));
 $("music-url").value = read("focus-music", "");
-$("clock-content").innerHTML =
-  '<div class="digits" id="clock"></div><p id="date" class="center"></p><p class="muted center">Giờ địa phương của thiết bị</p>';
+$("clock-content").innerHTML = '<div class="digits" id="clock"></div>';
+$("widget-clock").setAttribute("aria-label", "Đồng hồ");
 function tickClock() {
-  $("clock").textContent = new Date().toLocaleTimeString("vi-VN");
-  $("date").textContent = new Date().toLocaleDateString("vi-VN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+  $("clock").textContent = new Date().toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
 }
 tickClock();
@@ -401,19 +482,19 @@ $("task-form").onsubmit = (e) => {
 };
 // Calendar: local events, ICS interchange and explicitly requested Google sync.
 $("calendar-content").innerHTML =
-  '<div class="row"><button id="month-prev" aria-label="Tháng trước">‹</button><strong id="month-title" class="center"></strong><button id="month-next" aria-label="Tháng sau">›</button></div><div id="calendar-grid" class="grid"></div><form id="event-form" class="stack"><label>Ngày<input id="event-date" type="date" required></label><label>Tên sự kiện<input id="event-title" required maxlength="200"></label><div class="row"><label>Bắt đầu<input id="event-start" type="time" value="09:00" required></label><label>Kết thúc<input id="event-end" type="time" value="10:00" required></label></div><button>Thêm sự kiện</button></form><div id="event-list"></div><hr><button id="export-ics">Xuất .ics</button><label>Nhập .ics<input id="import-ics" type="file" accept=".ics,text/calendar"></label><p class="muted">Nhập sự kiện đơn lẻ (cả ngày hoặc có giờ). Lịch lặp lại chưa được hỗ trợ; không tự mở rộng các lần lặp.</p><details><summary>Đồng bộ Google Calendar</summary><p>Bật Calendar API trong Google Cloud, tạo OAuth Client ID loại Web và thêm origin của website vào Authorized JavaScript origins. Cần chạy website qua HTTP localhost hoặc HTTPS.</p><label>OAuth Client ID<input id="google-client" placeholder="…apps.googleusercontent.com"></label><button id="google-sync">Kết nối & đồng bộ</button><button id="google-disconnect">Ngắt kết nối</button><p>Lấy sự kiện ±12 tháng từ lịch chính và gửi sự kiện tạo/nhập tại đây lên Google. Không đồng bộ thao tác xóa. Mỗi lần bấm sẽ cập nhật dữ liệu; không tự đồng bộ nền.</p></details><p id="calendar-status" class="muted" role="status"></p>';
+  `<div class="calendar-layout"><div class="month-pane"><div class="row"><button id="month-prev" aria-label="Tháng trước">‹</button><strong id="month-title" class="center"></strong><button id="month-next" aria-label="Tháng sau">›</button></div><div id="calendar-grid" class="grid"></div></div><div class="day-pane"><strong id="selected-day"></strong><div id="event-list"></div></div></div><details class="calendar-settings"><summary aria-label="Kết nối lịch" title="Kết nối lịch"><i class="fa-solid fa-gear"></i></summary><div class="stack"><input id="google-client" aria-label="Google OAuth Client ID" placeholder="Google OAuth Client ID"><div class="row"><button id="google-sync">Đồng bộ Google</button><button id="google-disconnect">Ngắt kết nối</button></div></div></details><p id="calendar-status" class="muted" role="status"></p>`;
 const localDay = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 let events = read("focus-events", []),
   month = new Date();
 month.setDate(1);
-$("event-date").value = localDay(new Date());
+let selectedDate = localDay(new Date());
 function storeEvents() {
   save("focus-events", events);
   renderCalendar();
 }
 function renderCalendar() {
-  const selected = $("event-date").value;
+  const selected = selectedDate;
   $("month-title").textContent = month.toLocaleDateString("vi-VN", {
     month: "long",
     year: "numeric",
@@ -439,11 +520,14 @@ function renderCalendar() {
     );
     b.setAttribute("aria-label", key);
     b.onclick = () => {
-      $("event-date").value = key;
+      selectedDate = key;
       renderCalendar();
     };
     grid.append(b);
   }
+  $("selected-day").textContent = new Date(
+    selectedDate + "T12:00:00",
+  ).toLocaleDateString("vi-VN", { day: "numeric", month: "long" });
   $("event-list").replaceChildren();
   const dayEvents = events
     .filter((e) => e.date === selected)
@@ -453,18 +537,9 @@ function renderCalendar() {
   for (const e of dayEvents) {
     const row = document.createElement("article");
     row.className = "event";
-    const del = document.createElement("button");
-    del.textContent = "×";
-    del.setAttribute("aria-label", "Xóa bản lưu trên máy");
-    del.onclick = () => {
-      events = events.filter((x) => x !== e);
-      storeEvents();
-      $("calendar-status").textContent =
-        "Đã xóa trên máy. Sự kiện Google vẫn được giữ và có thể xuất hiện lại khi đồng bộ.";
-    };
     const text = document.createElement("span");
     text.textContent = `${e.start ? e.start + " – " + e.end : "Cả ngày"} · ${e.title}${e.googleId ? " · Google" : ""}`;
-    row.append(del, text);
+    row.append(text);
     $("event-list").append(row);
   }
 }
@@ -476,151 +551,11 @@ $("month-next").onclick = () => {
   month.setMonth(month.getMonth() + 1);
   renderCalendar();
 };
-$("event-date").onchange = () => {
-  const d = new Date($("event-date").value + "T12:00:00");
-  if (!isNaN(d)) {
-    month = d;
-    month.setDate(1);
-    renderCalendar();
-  }
-};
-$("event-form").onsubmit = (e) => {
-  e.preventDefault();
-  if ($("event-end").value <= $("event-start").value) {
-    $("calendar-status").textContent = "Giờ kết thúc phải sau giờ bắt đầu.";
-    return;
-  }
-  const title = $("event-title").value.trim();
-  if (!title) return;
-  events.push({
-    id: crypto.randomUUID(),
-    title,
-    date: $("event-date").value,
-    start: $("event-start").value,
-    end: $("event-end").value,
-  });
-  $("event-title").value = "";
-  storeEvents();
-  $("calendar-status").textContent =
-    "Đã lưu trên máy. Bấm đồng bộ để gửi lên Google.";
-};
 renderCalendar();
-const icsEscape = (s) =>
-  s
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,");
-function icsTime(date, time) {
-  return date.replaceAll("-", "") + "T" + time.replace(":", "") + "00";
-}
-$("export-ics").onclick = () => {
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Focus Space//VI",
-    "CALSCALE:GREGORIAN",
-  ];
-  for (const e of events) {
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${e.id}`,
-      `DTSTAMP:${new Date()
-        .toISOString()
-        .replace(/[-:]/g, "")
-        .replace(/\.\d{3}/, "")}`,
-      `SUMMARY:${icsEscape(e.title)}`,
-    );
-    if (e.start)
-      lines.push(
-        `DTSTART:${icsTime(e.date, e.start)}`,
-        `DTEND:${icsTime(e.endDate || e.date, e.end)}`,
-      );
-    else {
-      const next = new Date((e.endDate || e.date) + "T12:00:00");
-      if (!e.endDate) next.setDate(next.getDate() + 1);
-      lines.push(
-        `DTSTART;VALUE=DATE:${e.date.replaceAll("-", "")}`,
-        `DTEND;VALUE=DATE:${localDay(next).replaceAll("-", "")}`,
-      );
-    }
-    lines.push("END:VEVENT");
-  }
-  lines.push("END:VCALENDAR");
-  const blob = new Blob([lines.join("\r\n") + "\r\n"], {
-      type: "text/calendar;charset=utf-8",
-    }),
-    url = URL.createObjectURL(blob),
-    a = document.createElement("a");
-  a.href = url;
-  a.download = "focus-space.ics";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-function parseIcsDate(value) {
-  if (!/^\d{8}(T\d{6}Z?)?$/.test(value)) return null;
-  const iso = `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
-  if (value.length === 8) return { date: iso };
-  if (value.endsWith("Z")) {
-    const d = new Date(
-      `${iso}T${value.slice(9, 11)}:${value.slice(11, 13)}:${value.slice(13, 15)}Z`,
-    );
-    return { date: localDay(d), time: d.toTimeString().slice(0, 5) };
-  }
-  return { date: iso, time: value.slice(9, 11) + ":" + value.slice(11, 13) };
-}
-$("import-ics").onchange = async (e) => {
-  try {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.size > 2e6) throw Error("Tệp quá lớn (tối đa 2 MB).");
-    const text = (await file.text()).replace(/\r?\n[ \t]/g, "");
-    let added = 0,
-      skipped = 0;
-    for (const match of text.matchAll(
-      /BEGIN:VEVENT\r?\n([\s\S]*?)END:VEVENT/g,
-    )) {
-      const block = match[1];
-      if (/^(RRULE|RECURRENCE-ID|DTSTART;[^\r\n]*TZID)/m.test(block)) {
-        skipped++;
-        continue;
-      }
-      const field = (name) =>
-        block
-          .match(new RegExp("^" + name + "(?:;[^:\\r\\n]*)?:(.*)$", "m"))?.[1]
-          ?.trim();
-      const start = parseIcsDate(field("DTSTART") || ""),
-        end = parseIcsDate(field("DTEND") || "");
-      const title = field("SUMMARY");
-      if (!start || !title) {
-        skipped++;
-        continue;
-      }
-      const id = field("UID") || crypto.randomUUID();
-      if (events.some((e) => e.id === id)) continue;
-      events.push({
-        id,
-        title: title.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1"),
-        date: start.date,
-        start: start.time || "",
-        end: end?.time || start.time || "",
-        endDate: end?.date,
-      });
-      added++;
-    }
-    storeEvents();
-    $("calendar-status").textContent =
-      `Đã nhập ${added} sự kiện; bỏ qua ${skipped} mục không hỗ trợ (lặp lại/múi giờ TZID/thiếu dữ liệu).`;
-  } catch (err) {
-    $("calendar-status").textContent = err.message;
-  } finally {
-    e.target.value = "";
-  }
-};
 let tokenClient,
   token = "",
   syncing = false;
-const googleScope = "https://www.googleapis.com/auth/calendar.events";
+const googleScope = "https://www.googleapis.com/auth/calendar.events.readonly";
 $("google-client").value = read("focus-google-client", "");
 function loadGoogle() {
   return new Promise((resolve, reject) => {
@@ -657,43 +592,6 @@ async function syncGoogle() {
   $("google-sync").disabled = true;
   try {
     $("calendar-status").textContent = "Đang đồng bộ…";
-    for (const e of events.filter((e) => !e.googleId)) {
-      // Stable API id makes retry safe after interrupted requests.
-      const googleId =
-        "f" +
-        Array.from(new TextEncoder().encode(e.id))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-      const start = e.start
-        ? { dateTime: new Date(`${e.date}T${e.start}:00`).toISOString() }
-        : { date: e.date };
-      const next = new Date(e.date + "T12:00:00");
-      next.setDate(next.getDate() + 1);
-      const end = e.start
-        ? {
-            dateTime: new Date(
-              `${e.endDate || e.date}T${e.end || e.start}:00`,
-            ).toISOString(),
-          }
-        : { date: e.endDate || localDay(next) };
-      const res = await fetch(
-        "https://www.googleapis.com/calendar/v3/calendars/primary/events",
-        {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + token,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ id: googleId, summary: e.title, start, end }),
-        },
-      );
-      if (!res.ok && res.status !== 409)
-        throw Error(
-          `Không gửi được sự kiện (${res.status}). Các mục đã gửi vẫn được lưu.`,
-        );
-      e.googleId = googleId;
-      save("focus-events", events);
-    }
     const min = new Date();
     min.setMonth(min.getMonth() - 12);
     const max = new Date();
@@ -712,6 +610,9 @@ async function syncGoogle() {
       remote.push(...(result.items || []));
       page = result.nextPageToken;
     } while (page);
+    events = events.filter(
+      (e) => !e.googleId || e.date < localDay(min) || e.date > localDay(max),
+    );
     for (const r of remote) {
       if (r.status === "cancelled" || !r.start) continue;
       const d = r.start.dateTime ? new Date(r.start.dateTime) : null,
