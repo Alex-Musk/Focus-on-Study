@@ -140,33 +140,17 @@
         #widget-clock:hover .widget-header,#widget-clock:focus-within .widget-header { opacity:1; }
         #widget-clock .btn-close { width:28px;height:28px;border-radius:50%;background:#0003; }
         #current-time { font-size:72px;font-weight:700;line-height:1.2;padding:20px 8px 8px;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #0004; }
-        #widget-calendar { width:600px;max-width:calc(100vw - 24px); }
-        .calendar-layout { display:grid;grid-template-columns:1.1fr 1fr;gap:22px; }
-        .calendar-heading { display:flex;align-items:center;justify-content:space-between;font-size:13px; }
-        .calendar-heading button { width:28px;height:28px;border-radius:50%; }
-        #calendar-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center;font-size:12px; }
-        #calendar-grid button { aspect-ratio:1;border-radius:50%; }
-        #calendar-grid .selected { background:#fff;color:#222; }
-        #calendar-grid .has-event:not(.selected) { box-shadow:inset 0 -2px #ffffff70; }
-        .day-events { border-left:1px solid #ffffff20;padding-left:18px;min-width:0; }
-        #calendar-day { display:block;font-size:13px;margin:5px 0 14px; }
-        #calendar-events { font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:#ddd; }
-        #calendar-events article { padding:10px 0;border-bottom:1px solid #ffffff15; }
-        .calendar-settings { margin-top:12px;font-size:11px; }
-        .calendar-settings summary { cursor:pointer;list-style:none;width:24px;text-align:center;color:#aaa; }
-        .calendar-settings summary::-webkit-details-marker { display:none; }
-        .calendar-settings input { width:100%;background:#0004;border:1px solid #ffffff20;border-radius:6px;padding:7px;margin:10px 0; }
-        .calendar-settings button { padding:5px 10px;border-radius:16px;background:#ffffff10; }
+        #timer-session-count { background:#ffffff1a;border:1px solid #ffffff33;border-radius:8px;padding:5px 8px;color:white; }
+        #timer-session-count option { background:#292929; }
+        .pomodoro-plan { display:grid;gap:7px;margin:12px 0 16px; }
+        .pomodoro-row { display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;font-size:11px; }
+        .pomodoro-row input { width:100%;background:#ffffff1a;border:1px solid #ffffff33;border-radius:6px;padding:6px;text-align:center;color:white; }
+        #timer-setup:disabled { opacity:.5; }
+        #timer-status { font-size:12px;color:#d1d5db;margin:0 0 10px; }
         .widget { max-width:calc(100vw - 24px); }
-        @media(max-width:640px) { .sidebar-background{gap:0;padding:14px 7px}.menu-item{width:13vw;min-width:0}.menu-item span{font-size:9px}.menu-item i{font-size:18px}.calendar-layout{grid-template-columns:1fr}.day-events{border-left:0;border-top:1px solid #ffffff20;padding:12px 0 0} }
+        @media(max-width:640px) { .sidebar-background{gap:0;padding:14px 7px}.menu-item{width:13vw;min-width:0}.menu-item span{font-size:9px}.menu-item i{font-size:18px} }
         @media(prefers-reduced-motion:reduce) { .sidebar-background{transition:none} }
 
-        #switch-thumb {
-            width: calc(50% - 8px);
-        }
-        #label-hour, #label-minute {
-            transition: all 0.2s;
-        }
     </style>
 </head>
 <body>
@@ -210,9 +194,9 @@
                 <button class="menu-item flex flex-col items-center gap-1 transition" data-target="widget-clock">
                     <i class="fa-regular fa-clock text-xl"></i><span class="text-[10px]">Đồng hồ</span>
                 </button>
-                <button class="menu-item flex flex-col items-center gap-1 transition" data-target="widget-calendar">
+                <a class="menu-item flex flex-col items-center gap-1 transition" href="https://calendar.google.com/calendar/u/3/r/week" target="_blank" rel="noopener noreferrer" aria-label="Mở Google Calendar">
                     <i class="fa-regular fa-calendar text-xl"></i><span class="text-[10px]">Lịch</span>
-                </button>
+                </a>
                 <button class="menu-item flex flex-col items-center gap-1 transition" data-target="widget-tasks">
                     <i class="fa-solid fa-clipboard-list text-xl"></i>
                     <span class="text-[10px]">Nhiệm vụ</span>
@@ -309,47 +293,20 @@
                     <button class="btn-close hover:text-red-400"><i class="fa-solid fa-minus"></i></button>
                 </div>
                 <div class="widget-content text-center">
-
-
-                    <!-- Đếm ngược -->
-                    <div id="countdown-display" class="text-5xl font-bold font-mono tracking-wider mb-6 text-white drop-shadow-md">
-                        00:00:00
-                    </div>
-
-                            <!-- Setup time -->
-                    <div id="timer-setup" class="flex justify-center gap-2 mb-6">
-                        <input type="number" id="input-hours" placeholder="Giờ" class="w-16 bg-white/10 border border-white/20 rounded p-1 text-center text-sm hidden">
-                        <input type="number" id="input-mins" placeholder="Phút" class="w-16 bg-white/10 border border-white/20 rounded p-1 text-center text-sm focus:outline-none">
-                        <input type="number" id="input-secs" placeholder="Giây"  class="w-16 bg-white/10 border border-white/20 rounded p-1 text-center text-sm focus:outline-none">
-                    </div>
-                    <div id="timer-mode-switch" class="flex justify-center mb-4">
-                        <div class="relative w-40 h-10 bg-white/10 rounded-full cursor-pointer select-none overflow-hidden">
-
-                            <!-- thumb -->
-                            <div id="switch-thumb"
-                                class="absolute top-1 left-1 h-8 w-1/2 bg-white rounded-full transition-all duration-300 z-0">
-                            </div>
-
-                            <!-- text -->
-                            <div style="display: flex; justify-content: space-around;" class="absolute inset-0 flex items-center  text-sm z-10 font-medium">
-                                <span id="label-hour">Giờ</span>
-                                <span id="label-minute">Phút</span>
-                            </div>
-
-                        </div>
-                    </div>
-                    <!-- Controls -->
+                    <p id="timer-status" role="status">Sẵn sàng</p>
+                    <div id="countdown-display" class="text-5xl font-bold font-mono tracking-wider mb-6 text-white drop-shadow-md">25:00</div>
+                    <fieldset id="timer-setup">
+                        <label class="flex justify-between items-center text-xs text-gray-300">Số phiên học<select id="timer-session-count" aria-label="Số phiên học"></select></label>
+                        <div class="pomodoro-row text-gray-400 mt-3"><span>Phiên</span><span>Học (phút)</span><span>Nghỉ (phút)</span></div>
+                        <div id="timer-session-plan" class="pomodoro-plan"></div>
+                    </fieldset>
                     <div class="flex justify-center gap-4">
-                        <button id="btn-timer-start" class="w-10 h-10 rounded-full bg-white text-black hover:scale-105 transition flex items-center justify-center">
-                            <i class="fa-solid fa-play"></i>
-                        </button>
-                        <button id="btn-timer-pause" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center justify-center hidden">
-                            <i class="fa-solid fa-pause"></i>
-                        </button>
-                        <button id="btn-timer-reset" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center justify-center">
-                            <i class="fa-solid fa-rotate-right"></i>
-                        </button>
+                        <button id="btn-timer-start" aria-label="Bắt đầu" title="Bắt đầu" class="w-10 h-10 rounded-full bg-white text-black hover:scale-105 transition flex items-center justify-center"><i class="fa-solid fa-play"></i></button>
+                        <button id="btn-timer-pause" aria-label="Tạm dừng" title="Tạm dừng" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center justify-center hidden"><i class="fa-solid fa-pause"></i></button>
+                        <button id="btn-timer-reset" aria-label="Đặt lại" title="Đặt lại" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center justify-center"><i class="fa-solid fa-rotate-right"></i></button>
+                        <button id="btn-timer-test" aria-label="Thử âm báo" title="Thử âm báo" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center justify-center"><i class="fa-solid fa-volume-high"></i></button>
                     </div>
+                    <p id="timer-warning" role="alert" class="text-xs text-red-300 mt-3"></p>
                 </div>
             </div>
 
@@ -357,15 +314,6 @@
                 <div class="widget-header"><button class="btn-close hover:text-red-400" aria-label="Ẩn đồng hồ"><i class="fa-solid fa-minus"></i></button></div>
                 <div id="current-time">00:00</div>
             </div>
-            <div id="widget-calendar" class="widget glass-panel pointer-events-auto" style="top:80px;left:100px;display:none;">
-                <div class="widget-header"><span class="font-semibold text-sm"><i class="fa-regular fa-calendar mr-2"></i>Lịch</span><button class="btn-close hover:text-red-400" aria-label="Ẩn lịch"><i class="fa-solid fa-minus"></i></button></div>
-                <div class="widget-content">
-                    <div class="calendar-layout"><div><div class="calendar-heading"><button id="calendar-prev" aria-label="Tháng trước">‹</button><strong id="calendar-month"></strong><button id="calendar-next" aria-label="Tháng sau">›</button></div><div id="calendar-grid"></div></div><div class="day-events"><strong id="calendar-day"></strong><div id="calendar-events"></div></div></div>
-                    <details class="calendar-settings"><summary title="Kết nối Google Calendar" aria-label="Kết nối Google Calendar"><i class="fa-solid fa-gear"></i></summary><input id="calendar-client-id" aria-label="Google OAuth Client ID" placeholder="Google OAuth Client ID"><button id="calendar-sync">Đồng bộ Google</button> <button id="calendar-disconnect">Ngắt kết nối</button><p class="text-gray-400 mt-2">Cấu hình Client ID trong Google Cloud trước khi kết nối.</p></details>
-                    <p id="calendar-status" role="status" class="text-xs text-gray-400 mt-2"></p>
-                </div>
-            </div>
-
             <!-- Widget 5: Nhiệm vụ -->
             <div id="widget-tasks" class="widget glass-panel pointer-events-auto" style="top: 360px; right: 40px; display: none;">
                 <div class="widget-header">
@@ -465,7 +413,7 @@
 
 
         // ================= MENU SIDEBAR =================
-        document.querySelectorAll('.menu-item').forEach(btn => {
+        document.querySelectorAll('.menu-item[data-target]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const targetId = btn.getAttribute('data-target');
                 const widget = document.getElementById(targetId);
@@ -547,142 +495,6 @@
         }
         updateClock(); setInterval(updateClock,1000);
 
-        let timerInterval;
-        let remainingSeconds = 25 * 60; // Default 25 mins
-        let timerMode = "minute"; // mặc định
-
-        const inputHours = document.getElementById('input-hours');
-        const display = document.getElementById('countdown-display');
-        const btnStart = document.getElementById('btn-timer-start');
-        const btnPause = document.getElementById('btn-timer-pause');
-        const inputMins = document.getElementById('input-mins');
-        const inputSecs = document.getElementById('input-secs');
-
-        const switchContainer = document.getElementById('timer-mode-switch');
-        const thumb = document.getElementById('switch-thumb');
-
-        const labelHour = document.getElementById('label-hour');
-        const labelMinute = document.getElementById('label-minute');
-
-        function updateSwitchUI() {
-            labelHour.classList.remove('text-black', 'text-gray-400');
-            labelMinute.classList.remove('text-black', 'text-gray-400');
-
-            if (timerMode === "hour") {
-                thumb.style.transform = "translateX(0%)";
-
-                labelHour.classList.add('text-black');
-                labelMinute.classList.add('text-gray-400');
-
-            } else {
-                thumb.style.transform = "translateX(100%)";
-
-                labelMinute.classList.add('text-black');
-                labelHour.classList.add('text-gray-400');
-            }
-        }
-        updateSwitchUI(); // init
-
-        switchContainer.addEventListener('click', (e) => {
-            const rect = switchContainer.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-
-            timerMode = (clickX < rect.width / 2) ? "hour" : "minute";
-
-            inputHours.classList.toggle('hidden', timerMode !== "hour");
-
-            updateSwitchUI();
-        });
-
-        function updateTimerDisplay() {
-            if (timerMode === "hour") {
-                const h = Math.floor(remainingSeconds / 3600).toString().padStart(2, '0');
-                const m = Math.floor((remainingSeconds % 3600) / 60).toString().padStart(2, '0');
-                const s = (remainingSeconds % 60).toString().padStart(2, '0');
-                display.innerText = `${h}:${m}:${s}`;
-            } else {
-                const m = Math.floor(remainingSeconds / 60).toString().padStart(2, '0');
-                const s = (remainingSeconds % 60).toString().padStart(2, '0');
-                display.innerText = `${m}:${s}`;
-            }
-        }
-
-        function playAlarm() {
-
-            audioSystem.alarm.play().catch(err => {
-                console.log("Audio lỗi:", err);
-            });
-            display.classList.add('animate-pulse', 'text-red-400');
-            setTimeout(() => {
-                display.classList.remove('animate-pulse', 'text-red-400');
-            }, 3000);
-        }
-
-        btnStart.addEventListener('click', () => {
-            try { focusAudio(); } catch {}
-            if (!timerInterval) {
-                let h = 0;
-                let m = 0;
-                let s = 0;
-
-                if (timerMode === "hour") {
-                    h = parseInt(inputHours.value) || 0;
-                }
-
-                m = parseInt(inputMins.value) || 0;
-                s = parseInt(inputSecs.value) || 0;
-
-                if (h > 0 || m > 0 || s > 0) {
-                    remainingSeconds = h * 3600 + m * 60 + s;
-                    updateTimerDisplay();
-
-                    inputHours.value = '';
-                    inputMins.value = '';
-                    inputSecs.value = '';
-                }
-            }
-
-            if (remainingSeconds > 0) {
-                btnStart.classList.add('hidden');
-                btnPause.classList.remove('hidden');
-
-                timerInterval = setInterval(() => {
-                    remainingSeconds--;
-                    updateTimerDisplay();
-
-                    if (remainingSeconds <= 0) {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                        btnStart.classList.remove('hidden');
-                        btnPause.classList.add('hidden');
-                        playAlarm();
-                    }
-                }, 1000);
-            }
-        });
-
-        btnPause.addEventListener('click', () => {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            btnStart.classList.remove('hidden');
-            btnPause.classList.add('hidden');
-        });
-
-        document.getElementById('btn-timer-reset').addEventListener('click', () => {
-            clearInterval(timerInterval);
-            timerInterval = null;
-
-            remainingSeconds = (timerMode === "hour") ? 3600 : 25 * 60;
-
-            updateTimerDisplay();
-            btnStart.classList.remove('hidden');
-            btnPause.classList.add('hidden');
-        });
-        updateTimerDisplay(); // Init
-
-
-
-
         // ================= CHỨC NĂNG: NHIỆM VỤ =================
         const taskList = document.getElementById('task-list');
         const taskInput = document.getElementById('task-input');
@@ -744,6 +556,6 @@
         });
 
     </script>
-    <script src="calendar.js"></script>
+    <script src="pomodoro.js"></script>
 </body>
 </html>

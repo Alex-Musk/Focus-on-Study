@@ -1,21 +1,22 @@
 # Cấu hình các phần mới
 
-Giao diện, Spotify Embed, điều khiển Pomodoro và nhiệm vụ giữ theo bản ban đầu. Thanh dọc chỉ được chuyển thành dock ngang ẩn ở cạnh dưới. Các tính năng khác không được viết lại.
+Giao diện, Spotify Embed và nhiệm vụ giữ theo bản ban đầu. Pomodoro được bổ sung cấu hình nhiều phiên học. Thanh dọc chỉ được chuyển thành dock ngang ẩn ở cạnh dưới. Các tính năng khác không được viết lại.
 
 ## Không gian
 
 Đã khôi phục Không gian về bản gốc: nhập link YouTube, bốn cảnh gợi ý Shanghai/Beijing/Beach/London và video nền YouTube tự phát tắt tiếng, lặp lại. Không còn dùng thư mục media cho chức năng này.
 
-## Google Calendar
+## Lịch
 
-Lịch chỉ xem, không có thêm/sửa/xóa sự kiện. Chọn ngày để xem sự kiện bên cạnh; trên màn hình nhỏ hai phần xếp dọc. Đồng bộ từ lịch chính Google khi bấm nút, trong khoảng ±12 tháng. Có xử lý sự kiện lặp được Google mở rộng và sự kiện nhiều ngày. Bản lưu được giữ trên trình duyệt để đọc lại khi mở web; không tự cập nhật nền.
+Nút Lịch mở tab mới tại https://calendar.google.com/calendar/u/3/r/week, đúng liên kết người dùng cung cấp. Đã bỏ lịch nội bộ, Google Calendar API và OAuth; không cần Client ID. Tài khoản được mở phụ thuộc phiên đăng nhập Google trên trình duyệt (đường dẫn `/u/3/` là vị trí tài khoản, không phải danh tính cố định).
 
-1. Trong Google Cloud Console, bật Google Calendar API.
-2. Cấu hình OAuth consent screen. Nếu ở chế độ Testing, thêm tài khoản vào Test users.
-3. Tạo OAuth Client ID loại Web application. Thêm `https://alex-musk.github.io` vào Authorized JavaScript origins, không thêm `/Focus-on-Study/`. Khi thử local, thêm đúng origin đang dùng, ví dụ `http://127.0.0.1:8765`.
-4. Mở Lịch → bánh răng, dán Client ID và bấm Đồng bộ Google. Chỉ xin quyền `calendar.events.readonly`. Không dùng client secret trong frontend.
+## Pomodoro
 
-Client ID và bản lưu sự kiện nằm trong localStorage. Token chỉ nằm trong bộ nhớ, hết phiên/hết hạn cần kết nối lại. Ngắt kết nối giữ bản lưu sự kiện. Trình duyệt mở trực tiếp `file://` không dùng được OAuth; cần chạy HTTP localhost hoặc HTTPS.
+- Chọn 1–12 phiên. Mỗi phiên có thời gian học riêng (1–180 phút), nghỉ sau phiên đó (0–120 phút). Không có nghỉ sau phiên cuối; nghỉ 0 phút sẽ chuyển thẳng sang phiên học tiếp theo.
+- Tự chuyển học → nghỉ → phiên học tiếp. Có báo trạng thái và âm báo ba lượt khi kết thúc mỗi giai đoạn và khi hoàn thành toàn bộ.
+- Nút loa thử âm báo. Bắt đầu kích hoạt âm thanh sau thao tác người dùng. Nút tạm dừng/tiếp tục giữ thời gian còn lại; đặt lại trở về phiên đầu. Muốn sửa kế hoạch đang chạy/tạm dừng, bấm đặt lại.
+- Chỉ lưu cấu hình các phiên trong trình duyệt. Tải lại web sẽ trở về trạng thái sẵn sàng, không khôi phục lượt đang chạy.
+- Dùng mốc thời gian tuyệt đối để tránh đếm chậm khi tab nền bị giảm tần suất chạy. Nếu máy ngủ, khi trở lại sẽ cập nhật đúng giai đoạn và báo một lượt, không phát chồng các chuông đã bỏ lỡ. Tab/web phải còn mở; không có báo thức khi đã đóng trang.
 
 ## Âm thanh và âm lượng nhạc
 
@@ -25,4 +26,4 @@ Thanh âm lượng Nhạc điều khiển YouTube qua IFrame API. Spotify Embed 
 
 ## Xác minh
 
-Đã kiểm tra cú pháp JS, giữ nguyên màu kính/bo góc cũ, đồng hồ HH:mm trong suốt, dock hover, lịch chỉ xem và đồng bộ dữ liệu Google giả lập (bao gồm sự kiện nhiều ngày), giải mã sáu tệp âm thanh thật, và đổi video nền bằng link/cảnh YouTube gợi ý. OAuth tài khoản Google và âm lượng YouTube thực tế cần cấu hình/tài khoản/nội dung nhúng phù hợp để kiểm thử đầu-cuối.
+Kiểm tra cú pháp JS và UI trong trình duyệt: link Lịch chính xác, cấu hình nhiều phiên, chuyển học/nghỉ, hết toàn bộ, tạm dừng/tiếp tục/đặt lại, bỏ qua nghỉ 0 phút, lưu cấu hình và cập nhật sau khi chạy nền. Giữ nguyên màu kính, bo góc, đồng hồ HH:mm trong suốt và các chức năng khác.
