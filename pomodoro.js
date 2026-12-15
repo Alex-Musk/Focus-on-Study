@@ -104,6 +104,7 @@
     $("btn-timer-start").classList.toggle("hidden", state === "running");
     $("btn-timer-pause").classList.toggle("hidden", state !== "running");
     $("timer-setup").disabled = state === "running" || state === "paused";
+    $("timer-setup").hidden = state === "running" || state === "paused";
     const startLabel =
       state === "paused"
         ? "Tiếp tục"

@@ -100,7 +100,7 @@ function makeFocusNoise(kind) {
   source.start();
   return { gain, source };
 }
-for (const kind of ["white", "pink", "brown"]) {
+for (const kind of ["pink", "brown"]) {
   document.getElementById(`vol-${kind}`).addEventListener("input", (event) => {
     try {
       const context = focusAudio(),
@@ -128,59 +128,3 @@ function saveFocus(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-// YouTube volume is supported by its official player API. Spotify Embed has no setVolume API.
-let focusMusicPlayer = null,
-  focusYoutubeReady = null,
-  focusMusicVersion = 0;
-function loadFocusYoutube() {
-  if (window.YT?.Player) return Promise.resolve();
-  return (focusYoutubeReady ??= new Promise((resolve, reject) => {
-    window.onYouTubeIframeAPIReady = resolve;
-    const script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
-      focusYoutubeReady = null;
-      reject(Error("Không tải được YouTube."));
-    };
-    document.head.append(script);
-  }));
-}
-async function connectMusicVolume(frame) {
-  const version = ++focusMusicVersion,
-    slider = document.getElementById("vol-music"),
-    note = document.getElementById("music-volume-note");
-  focusMusicPlayer?.destroy?.();
-  focusMusicPlayer = null;
-  slider.disabled = true;
-  if (new URL(frame.src).hostname === "open.spotify.com") {
-    note.textContent =
-      "Spotify: chỉnh âm lượng trong trình phát hoặc trình duyệt.";
-    return;
-  }
-  note.textContent = "Đang kết nối trình phát…";
-  try {
-    await loadFocusYoutube();
-    if (version !== focusMusicVersion || !frame.isConnected) return;
-    frame.id = "focus-youtube-player";
-    focusMusicPlayer = new YT.Player(frame, {
-      events: {
-        onReady: (event) => {
-          if (version !== focusMusicVersion) return;
-          slider.disabled = false;
-          event.target.setVolume(Number(slider.value) * 100);
-          note.textContent = "";
-        },
-        onError: () => {
-          if (version === focusMusicVersion) {
-            slider.disabled = true;
-            note.textContent = "Không điều khiển được nội dung này.";
-          }
-        },
-      },
-    });
-  } catch (error) {
-    note.textContent = error.message;
-  }
-}
-document.getElementById("vol-music").oninput = (event) =>
-  focusMusicPlayer?.setVolume?.(Number(event.target.value) * 100);

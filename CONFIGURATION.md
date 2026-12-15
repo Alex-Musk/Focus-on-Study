@@ -14,15 +14,15 @@ Nút Lịch mở tab mới tại https://calendar.google.com/calendar/u/3/r/week
 
 - Chọn 1–12 phiên. Mỗi phiên có thời gian học riêng (1–180 phút), nghỉ sau phiên đó (0–120 phút). Không có nghỉ sau phiên cuối; nghỉ 0 phút sẽ chuyển thẳng sang phiên học tiếp theo.
 - Tự chuyển học → nghỉ → phiên học tiếp. Có báo trạng thái và âm báo ba lượt khi kết thúc mỗi giai đoạn và khi hoàn thành toàn bộ.
-- Nút loa thử âm báo. Bắt đầu kích hoạt âm thanh sau thao tác người dùng. Nút tạm dừng/tiếp tục giữ thời gian còn lại; đặt lại trở về phiên đầu. Muốn sửa kế hoạch đang chạy/tạm dừng, bấm đặt lại.
+- Nút loa thử âm báo. Bắt đầu kích hoạt âm thanh sau thao tác người dùng. Nút tạm dừng/tiếp tục giữ thời gian còn lại; đặt lại trở về phiên đầu. Khi chạy hoặc tạm dừng, phần thiết lập phiên được ẩn. Bấm đặt lại hoặc hoàn thành toàn bộ để hiện lại và chỉnh kế hoạch.
 - Chỉ lưu cấu hình các phiên trong trình duyệt. Tải lại web sẽ trở về trạng thái sẵn sàng, không khôi phục lượt đang chạy.
 - Dùng mốc thời gian tuyệt đối để tránh đếm chậm khi tab nền bị giảm tần suất chạy. Nếu máy ngủ, khi trở lại sẽ cập nhật đúng giai đoạn và báo một lượt, không phát chồng các chuông đã bỏ lỡ. Tab/web phải còn mở; không có báo thức khi đã đóng trang.
 
-## Âm thanh và âm lượng nhạc
+## Âm thanh
 
-Sáu bản ghi mưa, quán cà phê, sóng biển, gió, lửa trại và chim hót được lưu trực tiếp trong `assets/audio`, không hotlink nguồn ngoài. Ghi công/giấy phép ở [CREDITS](assets/audio/CREDITS.md). Ba màu nhiễu trắng/hồng/nâu tạo bằng Web Audio; chuông nhiệm vụ và báo hết giờ cũng được tạo trên máy.
+Sáu bản ghi mưa, quán cà phê, sóng biển, gió, lửa trại và chim hót được lưu trực tiếp trong `assets/audio`, không hotlink nguồn ngoài. Ghi công/giấy phép ở [CREDITS](assets/audio/CREDITS.md). Hai màu nhiễu hồng/nâu tạo bằng Web Audio; chuông nhiệm vụ và báo hết giờ cũng được tạo trên máy.
 
-Thanh âm lượng Nhạc điều khiển YouTube qua IFrame API. Spotify Embed vẫn giữ nguyên nhưng không có API điều chỉnh âm lượng từ widget ngoài; thanh trượt bị vô hiệu hóa và có ghi chú rõ khi chọn Spotify. Cần chỉnh bằng điều khiển có sẵn của trình phát hoặc âm lượng ứng dụng/trình duyệt/hệ thống. Không có thanh trượt giả và không đăng nhập Spotify thay người dùng.
+Đã bỏ Nhiễu trắng và thanh âm lượng Nhạc khỏi bảng Âm thanh. Widget nhạc Spotify/YouTube riêng vẫn được giữ nguyên.
 
 ## Xác minh
 

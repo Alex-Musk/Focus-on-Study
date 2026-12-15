@@ -233,7 +233,6 @@
                     <button class="btn-close hover:text-red-400"><i class="fa-solid fa-minus"></i></button>
                 </div>
                 <div class="widget-content space-y-4">
-                    <div class="flex items-center gap-3"><div class="w-8 flex justify-center"><i class="fa-solid fa-music text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Nhạc</div><input type="range" id="vol-music" aria-label="Âm lượng nhạc" min="0" max="1" step="0.01" value="0.5" disabled><p id="music-volume-note" class="text-[10px] text-gray-400 mt-1">Chọn nhạc để chỉnh âm lượng.</p></div></div>
                     <!-- Âm thanh Mưa -->
                     <div class="flex items-center gap-3">
                         <div class="w-8 flex justify-center text-blue-300"><i class="fa-solid fa-cloud-rain text-xl"></i></div>
@@ -261,7 +260,6 @@
                     <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-wind text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Gió</div><input type="range" id="vol-wind" aria-label="Âm lượng Gió" min="0" max="1" step="0.01" value="0"></div></div>
                     <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-fire text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Lửa trại</div><input type="range" id="vol-fire" aria-label="Âm lượng Lửa trại" min="0" max="1" step="0.01" value="0"></div></div>
                     <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-dove text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Chim hót</div><input type="range" id="vol-birds" aria-label="Âm lượng Chim hót" min="0" max="1" step="0.01" value="0"></div></div>
-                    <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-wave-square text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Nhiễu trắng</div><input type="range" id="vol-white" aria-label="Âm lượng Nhiễu trắng" min="0" max="1" step="0.01" value="0"></div></div>
                     <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-wave-square text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Nhiễu hồng</div><input type="range" id="vol-pink" aria-label="Âm lượng Nhiễu hồng" min="0" max="1" step="0.01" value="0"></div></div>
                     <div class="flex items-center gap-3"><div class="w-8 flex justify-center text-gray-300"><i class="fa-solid fa-wave-square text-xl"></i></div><div class="flex-1"><div class="text-xs text-gray-300 mb-1">Nhiễu nâu</div><input type="range" id="vol-brown" aria-label="Âm lượng Nhiễu nâu" min="0" max="1" step="0.01" value="0"></div></div>
                     <a href="assets/audio/CREDITS.md" target="_blank" rel="noopener" class="block text-[10px] text-gray-400">Nguồn âm thanh</a>
@@ -479,7 +477,6 @@
                 frame.allow = 'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture';
                 frame.referrerPolicy = 'strict-origin-when-cross-origin';
                 container.replaceChildren(frame);
-                connectMusicVolume(frame);
             } catch { container.textContent = 'URL không hợp lệ'; }
         }
 
