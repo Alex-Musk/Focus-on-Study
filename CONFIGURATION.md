@@ -1,10 +1,10 @@
-﻿# Cấu hình các phần mới
+# Cấu hình các phần mới
 
 Giao diện, Spotify Embed, điều khiển Pomodoro và nhiệm vụ giữ theo bản ban đầu. Thanh dọc chỉ được chuyển thành dock ngang ẩn ở cạnh dưới. Các tính năng khác không được viết lại.
 
-## Video / GIF nền
+## Không gian
 
-Xem [hướng dẫn thư mục media](media/README.md). Hiện chưa có video/GIF của bạn nên nền để trống, không thay bằng YouTube hoặc cảnh tự thiết kế. Đặt tệp vào thư mục `media`, thêm tên/đường dẫn vào `media/spaces.json`, rồi commit/push để dùng trên GitHub Pages. Hoặc chọn tệp từ máy để dùng trong phiên hiện tại.
+Đã khôi phục Không gian về bản gốc: nhập link YouTube, bốn cảnh gợi ý Shanghai/Beijing/Beach/London và video nền YouTube tự phát tắt tiếng, lặp lại. Không còn dùng thư mục media cho chức năng này.
 
 ## Google Calendar
 
@@ -25,4 +25,4 @@ Thanh âm lượng Nhạc điều khiển YouTube qua IFrame API. Spotify Embed 
 
 ## Xác minh
 
-Đã kiểm tra cú pháp JS, giữ nguyên màu kính/bo góc cũ, đồng hồ HH:mm trong suốt, dock hover, lịch chỉ xem và đồng bộ dữ liệu Google giả lập (bao gồm sự kiện nhiều ngày), giải mã sáu tệp âm thanh thật, và chọn GIF từ thư mục. OAuth tài khoản Google và âm lượng YouTube thực tế cần cấu hình/tài khoản/nội dung nhúng phù hợp để kiểm thử đầu-cuối.
+Đã kiểm tra cú pháp JS, giữ nguyên màu kính/bo góc cũ, đồng hồ HH:mm trong suốt, dock hover, lịch chỉ xem và đồng bộ dữ liệu Google giả lập (bao gồm sự kiện nhiều ngày), giải mã sáu tệp âm thanh thật, và đổi video nền bằng link/cảnh YouTube gợi ý. OAuth tài khoản Google và âm lượng YouTube thực tế cần cấu hình/tài khoản/nội dung nhúng phù hợp để kiểm thử đầu-cuối.
